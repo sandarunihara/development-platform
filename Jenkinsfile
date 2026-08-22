@@ -5,7 +5,6 @@ pipeline {
         stage('Branch Check') {
             steps {
                 script {
-                    // Ensure this only proceeds if it's the main branch (when using multibranch pipelines)
                     if (env.BRANCH_NAME && env.BRANCH_NAME != 'main') {
                         currentBuild.result = 'SUCCESS'
                         error("Skipping pipeline: Not on the main branch.")
@@ -14,15 +13,10 @@ pipeline {
             }
         }
 
-        stage('Install Dependencies') {
+        stage('Install & Quality Checks') {
             steps {
+                // If using a standard agent pod, make sure node is available or use sh
                 sh 'npm install'
-            }
-        }
-
-        stage('Lint & Format Check') {
-            steps {
-                // Run your custom package.json scripts
                 sh 'npm run lint'
                 sh 'npm run format:check'
             }
