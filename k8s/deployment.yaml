@@ -16,6 +16,7 @@ spec:
       containers:
         - name: development-platform-app
           image: development-platform-app:latest
+          imagePullPolicy: Never
           ports:
             - containerPort: 8082
           env:
