@@ -35,13 +35,12 @@ spec:
         }
 
         stage('Build Docker Image') {
-            container('nodejs') {
-                script {
-                    sh '''
-                        eval $(minikube docker-env)
-                        docker build -t development-platform:latest .
-                    '''
-                }
+            script {
+                // Runs on the agent node where docker/minikube hooks are accessible
+                sh '''
+                    eval $(minikube docker-env)
+                    docker build -t development-platform:latest .
+                '''
             }
         }
 
