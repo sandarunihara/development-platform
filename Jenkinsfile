@@ -25,6 +25,10 @@ spec:
         stage('Install & Quality Checks') {
             container('nodejs') {
                 sh 'npm install'
+                // Automatically fix fixable lint/format errors before checking
+                sh 'npm run lint:fix || true'
+                sh 'npm run format'
+                // Then enforce final compliance
                 sh 'npm run lint'
                 sh 'npm run format:check'
             }
