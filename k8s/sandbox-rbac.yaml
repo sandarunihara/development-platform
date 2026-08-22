@@ -10,7 +10,7 @@ metadata:
   name: sandbox-developer
   namespace: demo-app-sandbox
 rules:
-  - apiGroups: ["","apps"]
+  - apiGroups: ["", "apps"]
     resources: ["pods", "services", "deployments", "configmaps"]
     verbs: ["get", "list", "watch", "create", "update", "delete"]
 ---

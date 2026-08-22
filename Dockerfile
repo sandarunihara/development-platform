@@ -8,6 +8,6 @@ RUN npm install --omit=dev
 COPY . .
 
 USER node
-EXPOSE 8081
+EXPOSE 8082
 ENV NODE_ENV=production
 CMD ["npm", "start"] 
