@@ -1,21 +1,29 @@
-pipeline {
-    agent any
+podTemplate(yaml: '''
+apiVersion: v1
+kind: Pod
+spec:
+  containers:
+  - name: nodejs
+    image: node:20-alpine
+    command: ['sleep']
+    args: ['99d']
+''') {
+    node(POD_LABEL) {
+        stage('Checkout') {
+            checkout scm
+        }
 
-    stages {
         stage('Branch Check') {
-            steps {
-                script {
-                    if (env.BRANCH_NAME && env.BRANCH_NAME != 'main') {
-                        currentBuild.result = 'SUCCESS'
-                        error("Skipping pipeline: Not on the main branch.")
-                    }
+            script {
+                if (env.BRANCH_NAME && env.BRANCH_NAME != 'main') {
+                    currentBuild.result = 'SUCCESS'
+                    error("Skipping pipeline: Not on the main branch.")
                 }
             }
         }
 
         stage('Install & Quality Checks') {
-            steps {
-                // If using a standard agent pod, make sure node is available or use sh
+            container('nodejs') {
                 sh 'npm install'
                 sh 'npm run lint'
                 sh 'npm run format:check'
@@ -23,7 +31,7 @@ pipeline {
         }
 
         stage('Build Docker Image') {
-            steps {
+            container('nodejs') {
                 script {
                     sh '''
                         eval $(minikube docker-env)
@@ -34,7 +42,7 @@ pipeline {
         }
 
         stage('Deploy to Sandbox') {
-            steps {
+            container('nodejs') {
                 sh 'kubectl apply -f k8s/deployment.yaml'
             }
         }
